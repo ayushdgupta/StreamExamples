@@ -2,6 +2,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public class StreamQuestions {
@@ -95,6 +96,52 @@ public class StreamQuestions {
 
         System.out.println("sum of even numbers is "+numberList1.stream()
                 .filter(StreamQuestions::isEven).reduce(0, Integer::sum));
+
+        // counting total length
+        List<String> words = Arrays.asList("Our", "Mathematical", "Universe");
+        int totalLength = words.stream().reduce(
+                0, // identity: initial total length is 0 (type U is Integer)
+                (sum, word) -> {
+                    System.out.println("sum "+sum);
+                    return sum + word.length();
+                }, // accumulator: adds word length to sum (T is String, U is Integer)
+                (a, b) -> {
+                    System.out.println("calling sum "+a+b);
+                    try {
+                        Thread.sleep(10000);
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                    return a+b;
+                } // combiner: merges partial sums in parallel processing
+        );
+
+        System.out.println(totalLength); // Output: 27
+
+        // reversing a string
+        String s1 = "Ayush is a good boy";
+
+        int length = s1.length();
+        String reduce = IntStream.range(0, length)
+                .mapToObj(i -> s1.charAt(length - i - 1))
+                .map(String::valueOf)
+                .reduce("", (a, b) -> a + b);
+
+        System.out.println("Reverse "+reduce);
+        
+        // count consonants and vowels in a string
+        String vowels = "aeiou";
+        Map<Boolean, Set<String>> vowelsMap = Arrays.stream(s1.split(""))
+                .filter(ss -> !ss.isBlank())            // remove empty space
+                .collect(Collectors.partitioningBy(c -> vowels.contains(c.toLowerCase()), Collectors.toSet())); // used set here to collect
+                                                                                                                // distinct elements
+        System.out.println("vowels map "+vowelsMap);
+
+        Map<Boolean, Long> collect = Arrays.stream(s1.split(""))
+                .filter(ss -> !ss.isBlank())
+                .collect(Collectors.groupingBy(c -> vowels.contains(c.toLowerCase()), Collectors.counting()));
+        System.out.println("counting "+collect);
+
     }
 
     private static boolean isEven(Integer integer) {
