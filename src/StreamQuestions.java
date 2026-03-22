@@ -142,6 +142,21 @@ public class StreamQuestions {
                 .collect(Collectors.groupingBy(c -> vowels.contains(c.toLowerCase()), Collectors.counting()));
         System.out.println("counting "+collect);
 
+        // 2nd highest salary of employee department wise
+        List<Employee> empList = createEmpList();
+        Map<String, Object> secondHighestSalaryMap = empList.stream()
+                .collect(
+                        Collectors.groupingBy(Employee::getDepartment,
+                                Collectors.collectingAndThen(Collectors.toList(),
+                                        employees -> employees.stream()
+                                                .sorted(Comparator.comparing(Employee::getSalary, Comparator.reverseOrder()))
+                                                .map(Employee::getSalary)
+                                        .skip(1)
+                                        .findFirst().orElse(0L)))
+                );
+
+        System.out.println("second highest salary map "+secondHighestSalaryMap);
+
     }
 
     private static boolean isEven(Integer integer) {
